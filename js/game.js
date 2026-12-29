@@ -306,6 +306,7 @@
     }
     hero.x = nx; hero.y = ny;
     hero.move = { dx, dy, t: 0 };
+    hero.ox = -dx * T; hero.oy = -dy * T; // 最初の1コマが移動先に描かれないよう、元の位置から始める
   }
 
   function updateHero(dt) {
