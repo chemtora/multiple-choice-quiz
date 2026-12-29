@@ -1,0 +1,5 @@
+# 学生に公開しないもの
+/teacher/
+/README.md
+/serve.bat
+/.claude/

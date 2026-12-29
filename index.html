@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141830">
+<title>クイズRPG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c48c50' stroke='%233c2418' d='M1.5 2.5h13v7h-13zM7.500 10v5h1v-5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud" class="window">
+    <div class="hud-main">
+      <span id="hud-id"></span>
+      <span class="hp"><b>HP</b><span class="hp-track"><span id="hp-fill"></span></span><span id="hp-text"></span></span>
+    </div>
+    <div class="hud-side">
+      <span id="hud-stage"></span>
+      <button type="button" id="btn-question" disabled>問題</button>
+      <button type="button" id="btn-mute" aria-pressed="false" aria-label="効果音">♪</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="frame">
+      <canvas id="screen" width="192" height="232" aria-label="ゲーム画面"></canvas>
+      <div id="banner" aria-live="polite"></div>
+      <div id="damage" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <div id="bar" class="window" aria-live="polite"></div>
+
+  <div id="pad" aria-label="十字キー">
+    <div class="cross">
+      <span data-dir="up">▲</span><span data-dir="left">◀</span><span class="hub"></span><span data-dir="right">▶</span><span data-dir="down">▼</span>
+    </div>
+  </div>
+
+  <div id="dialog" class="overlay" hidden>
+    <section class="window dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <button type="button" id="dialog-ok" class="primary">とじる</button>
+    </section>
+  </div>
+
+  <div id="title" class="overlay">
+    <form id="title-form" class="window title-box" autocomplete="off">
+      <h1 id="game-title"></h1>
+      <p id="quiz-info">問題を読み込んでいます…</p>
+      <div id="loader" hidden>
+        <label class="file">問題のCSVファイルを選ぶ<input type="file" id="csv-file" accept=".csv,text/csv"></label>
+      </div>
+      <label class="field" for="student-id">学籍番号</label>
+      <input id="student-id" name="student-id" type="text" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="id-error">
+      <p id="id-error" role="alert"></p>
+      <fieldset>
+        <legend>キャラクター</legend>
+        <div id="heroes"></div>
+      </fieldset>
+      <button type="submit" class="primary" id="start" disabled>ぼうけんを はじめる</button>
+    </form>
+  </div>
+
+  <div id="clear" class="overlay" hidden>
+    <section class="window title-box" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <h2 id="clear-title">クエスト クリア！</h2>
+      <canvas id="clear-hero" width="16" height="20"></canvas>
+      <dl id="clear-stats"></dl>
+      <label class="field" for="clear-code">クリアコード（このまま提出してください）</label>
+      <textarea id="clear-code" readonly rows="4"></textarea>
+      <p id="copy-status" role="status"></p>
+      <button type="button" class="primary" id="btn-copy">コードをコピー</button>
+      <button type="button" id="btn-again">タイトルへもどる</button>
+    </section>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/code.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
