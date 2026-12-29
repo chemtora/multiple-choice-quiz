@@ -3,8 +3,13 @@ window.QUIZ_CONFIG = {
   // タイトル画面に出る名前
   title: '四つ辻クエスト',
 
-  // 標準で読み込む問題ファイル。URLに ?q=week2 を付けると week2.csv に切り替わります。
-  csv: 'questions.csv',
+  // スタート画面で選べる問題群。1行が1つの問題群で、上から順に並びます。
+  // 1つだけにすると、選択欄は出ずにその問題がすぐ始められます。
+  // URLに ?q=week2 を付けると、選択欄を出さずに week2.csv だけを出題します。
+  quizzes: [
+    { title: '混成軌道と分子の形', file: 'questions.csv' },
+    { title: '酸と塩基', file: 'acid-base.csv' },
+  ],
 
   // クリアコードの合言葉。授業や学期ごとに必ず変更してください。
   // teacher/verify.html でコードを読むときも、同じ合言葉が必要です。

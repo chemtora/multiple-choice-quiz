@@ -13,7 +13,7 @@
   const screen = $('screen'), g = screen.getContext('2d');
   const richText = QuizCsv.richText;
 
-  let quiz = null;          // { questions, name, hash }
+  let quiz = null;          // { questions, name, title, hash }
   let state = 'title';      // title | play | dialog | anim | clear
   let run = null;           // 1回の挑戦の記録
   let room = null;          // 今いる部屋
@@ -501,7 +501,7 @@
     });
     copyCode(); // ブラウザの制限により、キーや画面に触れた直後でないとコピーできない
     const rows = [
-      ['学籍番号', run.id], ['クイズ', quiz.name], ['問題数', `${run.order.length}問`], ['まちがえた回数', `${run.misses}回`],
+      ['学籍番号', run.id], ['問題', quiz.title], ['問題数', `${run.order.length}問`], ['まちがえた回数', `${run.misses}回`],
       ['ふりだしに戻った回数', `${run.deaths}回`], ['かかった時間', `${Math.floor(seconds / 60)}分${seconds % 60}秒`],
       ['クリア日時', new Date(time).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })],
     ];
@@ -661,7 +661,7 @@
     return CFG.questionCount > 0 ? list.slice(0, CFG.questionCount) : list;
   }
 
-  function loadQuiz(buffer, name) {
+  function loadQuiz(buffer, name, title) {
     const { questions, problems } = QuizCsv.parseQuestions(QuizCsv.decode(buffer));
     const info = $('quiz-info');
     if (!questions.length) {
@@ -669,31 +669,54 @@
       info.textContent = [`${name}.csv に使える問題がありません。`, ...problems.slice(0, 5)].join('\n');
       $('loader').hidden = false;
     } else {
-      quiz = { questions, name, hash: ClearCode.hash16(new Uint8Array(buffer)) };
+      $('loader').hidden = true;
+      quiz = { questions, name, title, hash: ClearCode.hash16(new Uint8Array(buffer)) };
       const n = CFG.questionCount > 0 ? Math.min(CFG.questionCount, questions.length) : questions.length;
       info.textContent = [`全${n}問`, ...(problems.length ? ['読み飛ばした行があります:', ...problems.slice(0, 5)] : [])].join('\n');
     }
     $('start').disabled = !quiz;
   }
 
-  async function fetchQuiz() {
-    let file = CFG.csv;
-    const q = new URLSearchParams(location.search).get('q');
-    // 同じ場所にあるCSVだけを許可する
-    if (q && !/[:\\]|\/\/|\.\.|^\//.test(q)) file = q.replace(/\.csv$/i, '') + '.csv';
+  let fetchCount = 0;
+  async function fetchQuiz({ file, title }) {
+    const mine = ++fetchCount;
+    quiz = null;
+    $('start').disabled = true;
+    $('loader').hidden = true;
+    $('quiz-info').textContent = '問題を読み込んでいます…';
+    let buffer = null;
     try {
       const res = await fetch(file.split('/').map(encodeURIComponent).join('/'), { cache: 'no-cache' });
-      if (!res.ok) throw new Error(res.status);
-      loadQuiz(await res.arrayBuffer(), file.replace(/^.*\//, '').replace(/\.csv$/i, ''));
-    } catch (e) {
-      $('quiz-info').textContent = `${file} を自動で読み込めませんでした。`;
-      $('loader').hidden = false;
+      if (res.ok) buffer = await res.arrayBuffer();
+    } catch (e) { /* index.html を直接開いた場合など。下で案内する */ }
+    if (mine !== fetchCount) return; // 読み込み中に別の問題が選ばれた
+    if (buffer) return loadQuiz(buffer, file.replace(/^.*\//, '').replace(/\.csv$/i, ''), title);
+    $('quiz-info').textContent = `${file} を自動で読み込めませんでした。`;
+    $('loader').hidden = false;
+  }
+
+  function setupQuizzes() {
+    const q = new URLSearchParams(location.search).get('q');
+    // 同じ場所にあるCSVだけを許可する
+    if (q && !/[:\\]|\/\/|\.\.|^\//.test(q)) {
+      const file = q.replace(/\.csv$/i, '') + '.csv';
+      const known = CFG.quizzes.find(z => z.file === file);
+      return fetchQuiz(known || { file, title: file.replace(/^.*\//, '').replace(/\.csv$/i, '') });
     }
+    if (CFG.quizzes.length === 1) return fetchQuiz(CFG.quizzes[0]);
+    const box = $('quiz-select'), guide = new Option('えらんでください', '', true, true);
+    guide.disabled = true;
+    box.append(guide, ...CFG.quizzes.map((z, i) => new Option(z.title, i)));
+    box.addEventListener('change', () => { Sound.play('select'); fetchQuiz(CFG.quizzes[box.value]); });
+    $('quiz-field').hidden = false;
+    $('quiz-info').textContent = 'あそぶ問題をえらんでください。';
   }
 
   $('csv-file').addEventListener('change', async e => {
     const f = e.target.files[0];
-    if (f) loadQuiz(await f.arrayBuffer(), f.name.replace(/\.csv$/i, ''));
+    if (!f) return;
+    const name = f.name.replace(/\.csv$/i, '');
+    loadQuiz(await f.arrayBuffer(), name, name);
   });
 
   $('title-form').addEventListener('submit', e => {
@@ -743,5 +766,5 @@
   showTitleRoom();
   resize();
   requestAnimationFrame(loop);
-  fetchQuiz();
+  setupQuizzes();
 })();

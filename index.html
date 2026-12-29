@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -52,7 +52,11 @@
   <div id="title" class="overlay">
     <form id="title-form" class="window title-box" autocomplete="off">
       <h1 id="game-title"></h1>
-      <p id="quiz-info">問題を読み込んでいます…</p>
+      <div id="quiz-field" hidden>
+        <label class="field" for="quiz-select">問題</label>
+        <select id="quiz-select"></select>
+      </div>
+      <p id="quiz-info" role="status">問題を読み込んでいます…</p>
       <div id="loader" hidden>
         <label class="file">問題のCSVファイルを選ぶ<input type="file" id="csv-file" accept=".csv,text/csv"></label>
       </div>
@@ -80,11 +84,11 @@
     </section>
   </div>
 </div>
-<script src="config.js"></script>
-<script src="js/csv.js"></script>
-<script src="js/code.js"></script>
-<script src="js/art.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/game.js"></script>
+<script src="config.js?v=2"></script>
+<script src="js/csv.js?v=2"></script>
+<script src="js/code.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/sound.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>
